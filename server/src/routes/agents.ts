@@ -2124,10 +2124,22 @@ export function agentRoutes(
     return null;
   }
 
+  // function parseNumberLike(value: unknown): number | null {
+  //   if (typeof value === "number" && Number.isFinite(value)) return value;
+  //   if (typeof value !== "string") return null;
+  //   const parsed = Number(value.trim());
+  //   return Number.isFinite(parsed) ? parsed : null;
+  // }
+
   function parseNumberLike(value: unknown): number | null {
+
     if (typeof value === "number" && Number.isFinite(value)) return value;
     if (typeof value !== "string") return null;
-    const parsed = Number(value.trim());
+
+    const normalized = value.trim();
+    if (normalized === "") return null;
+
+    const parsed = Number(normalized);
     return Number.isFinite(parsed) ? parsed : null;
   }
 
@@ -2135,7 +2147,12 @@ export function agentRoutes(
     const heartbeat = asRecord(asRecord(runtimeConfig)?.heartbeat) ?? {};
     return {
       enabled: parseBooleanLike(heartbeat.enabled) ?? false,
-      intervalSec: Math.max(0, parseNumberLike(heartbeat.intervalSec) ?? 0),
+      // intervalSec: Math.max(0, parseNumberLike(heartbeat.intervalSec) ?? 0),
+      intervalSec: Math.max(
+      0,
+      parseNumberLike(heartbeat.intervalSec) ??
+        (parseBooleanLike(heartbeat.enabled) === true ? 300 : 0),
+    ),
     };
   }
 
